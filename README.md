@@ -24,7 +24,7 @@ B.Tech Computer Science Engineering student specializing in Artificial Intellige
 
 ## Connect
 
-- **GitHub:** [github.com/kartikkparik](https://github.com/kartikkparik)
+- **GitHub:** [github.com/kartik-pareek-ai](https://github.com/kartik-pareek-ai)
 - **LinkedIn:** [linkedin.com/in/kartikkparik](https://www.linkedin.com/in/kartikkparik)
 
 ---
