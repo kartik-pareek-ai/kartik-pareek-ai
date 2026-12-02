@@ -311,7 +311,7 @@ try:
     import re
     # Remove any existing <table>...</table> block that contains terminal-card or info-card
     content = re.sub(
-        r'<table>[\s\S]*?terminal-card\.svg[\s\S]*?</table>\s*\n?',
+        r'<table>(?:(?!</table>)[\s\S])*?terminal-card\.svg(?:(?!</table>)[\s\S])*?</table>\s*\n?',
         '',
         content
     )

@@ -170,7 +170,9 @@ def load_stats():
         days = [(d["date"], d["contributionCount"]) for w in cc["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
         langs = {}
         for n in u["repositories"]["nodes"]:
-            for e in n["languages"]["edges"]:
+            for e in ((n.get("languages") or {}).get("edges") or []):
+                if not e or not e.get("node"):
+                    continue
                 k = e["node"]["name"]
                 langs.setdefault(k, [0, e["node"]["color"] or "#888888"])
                 langs[k][0] += e["size"]
@@ -345,6 +347,8 @@ def header(st):
         css_type += (f".ty{k}{{opacity:0;animation:ty{k} {TD}s linear infinite}}@keyframes ty{k}{{0%{{opacity:0}}{max(0, a0 - .01):.2f}%{{opacity:0}}{a0:.2f}%,{a1 - .01:.2f}%{{opacity:1}}{a1:.2f}%,100%{{opacity:0}}}}"
                      f".tw{k}{{animation:tw{k} {TD}s steps(1) infinite}}@keyframes tw{k}{{0%{{width:0}}{steps_w}{t_out:.2f}%{{width:0}}}}"
                      f".cu{k}{{animation:cu{k} {TD}s steps(1) infinite}}@keyframes cu{k}{{0%{{transform:translateX(0)}}{steps_x}{t_out:.2f}%{{transform:translateX(0)}}}}")
+    # static / reduced-motion fallback: role 0 stays visible with its cursor after the text
+    css_type += (f".ty0{{opacity:1}}.cu0{{transform:translateX({tw('mo', roles[0], 22) + 2:.0f}px)}}")
     right = (f'<text x="{x0}" y="132" class="m rise" font-size="15" fill="{MUTE}">~/github <tspan fill="{SAGE}">$</tspan> whoami</text>'
              f'<text x="{x0 - 3}" y="212" class="b rise" font-weight="800" font-size="70" letter-spacing="-2.5" fill="{TEXT}" style="animation-delay:.15s">{NAME}</text>'
              + typing)
@@ -433,8 +437,8 @@ def about(avatar_src):
         y += bh + 14
         t += 1.1 + len(txt) * .025
     css += ".dj{animation:dj .9s ease-in-out infinite}@keyframes dj{50%{transform:translateY(-5px);opacity:.4}}"
-    if STATIC:
-        css += "".join(f".m{k}{{opacity:1}}" for k in range(len(msgs)))
+    vis = "".join(f".m{k}{{opacity:1}}" for k in range(len(msgs)))
+    css += vis if STATIC else "@media (prefers-reduced-motion:reduce){" + vis + "}"
     doc("02-about.svg", W, H, body, css, fonts=("b5", "b7", "mo"))
 
 
@@ -451,7 +455,7 @@ def stack():
     total = sum(len(r[1]) for r in RINGS)
     body = card(W, H, "Tech Stack", f"{total} TOOLS · ALWAYS SPINNING")
     defs = "<defs>"
-    for slug in {s for _, items, _ in RINGS for s in items}:
+    for slug in sorted({s for _, items, _ in RINGS for s in items}):
         ic = ICONS[slug]
         col = "#" + ic["hex"]
         if _lum(col) > .62:  # very light brand colours would vanish on a light ball
@@ -486,8 +490,8 @@ def stack():
                 tv.append(f"{x:.1f} {y:.1f}")
                 sv.append(f"{.62 + .5 * dpt:.3f}")
                 ov.append(f"{.6 + .4 * dpt:.2f}")
-            node = (f'<g><animateTransform attributeName="transform" type="translate" values="{";".join(tv)}" dur="{dur}s" repeatCount="indefinite"/>'
-                    f'<g><animateTransform attributeName="transform" type="scale" values="{";".join(sv)}" dur="{dur}s" repeatCount="indefinite"/>'
+            node = (f'<g transform="translate({tv[0]})"><animateTransform attributeName="transform" type="translate" values="{";".join(tv)}" dur="{dur}s" repeatCount="indefinite"/>'
+                    f'<g transform="scale({sv[0]})" opacity="{ov[0]}"><animateTransform attributeName="transform" type="scale" values="{";".join(sv)}" dur="{dur}s" repeatCount="indefinite"/>'
                     f'<animate attributeName="opacity" values="{";".join(ov)}" dur="{dur}s" repeatCount="indefinite"/>'
                     f'<use href="#i-{slug}" xlink:href="#i-{slug}"/></g></g>')
             back += f'<g clip-path="url(#cb{ri})">{node}</g>'
@@ -856,25 +860,29 @@ def fetch_leetcode():
                                  method="POST")
     d = json.load(urllib.request.urlopen(req, timeout=20))
     rows = d["data"]["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"]
-    return sum(int(r["count"]) for r in rows if r["difficulty"] == "All")
+    return {"solved": sum(int(r["count"]) for r in rows if r["difficulty"] == "All"),
+            "rating": None}
 
 
 def fetch_codechef():
     html = _http_get("https://www.codechef.com/users/kartikpareekai", 25).decode("utf-8", "ignore")
-    return _scrape([r'"(?:problemsSolved|solved|total_problems)"\s*:\s*"?(\d+)"?',
-                    r"(\d[\d,]*)\s*problems?\s*solved"], html)
+    return {"solved": _scrape([r'"(?:problemsSolved|solved|total_problems)"\s*:\s*"?(\d+)"?',
+                               r"(\d[\d,]*)\s*problems?\s*solved"], html),
+            "rating": _scrape([r'"rating"\s*:\s*"?(\d+)"?', r"Rating[:\s]+(\d[\d,]*)"], html) or None}
 
 
 def fetch_gfg():
     html = _http_get("https://www.geeksforgeeks.org/profile/kartikpareekai", 25).decode("utf-8", "ignore")
-    return _scrape([r'"(?:problemsSolved|solvedCount|totalSolved)"\s*:\s*"?(\d+)"?',
-                    r"(\d[\d,]*)\s*(?:problems|questions)\s*solved"], html)
+    return {"solved": _scrape([r'"(?:problemsSolved|solvedCount|totalSolved)"\s*:\s*"?(\d+)"?',
+                               r"(\d[\d,]*)\s*(?:problems|questions)\s*solved"], html),
+            "rating": _scrape([r'"(?:rating|score)"\s*:\s*"?(\d+)"?'], html) or None}
 
 
 def fetch_hackerrank():
     html = _http_get("https://www.hackerrank.com/profile/kartikpare0", 25).decode("utf-8", "ignore")
-    return _scrape([r'"(?:solved|problemsSolved|totalSolved)"\s*:\s*"?(\d+)"?',
-                    r"(\d[\d,]*)\s*(?:problems|challenges)\s*solved"], html)
+    return {"solved": _scrape([r'"(?:solved|problemsSolved|totalSolved)"\s*:\s*"?(\d+)"?',
+                               r"(\d[\d,]*)\s*(?:problems|challenges)\s*solved"], html),
+            "rating": _scrape([r'"rating"\s*:\s*"?(\d+)"?', r"(\d[\d,]*)\s*stars?"], html) or None}
 
 
 CP_FETCH = {"leetcode": fetch_leetcode, "codechef": fetch_codechef,
@@ -891,15 +899,16 @@ def coding():
             live[slug] = CP_FETCH[slug]()
         except Exception as e:
             print(f"  coding {slug}: fetch failed ({type(e).__name__}) — showing 0 Solved · Active")
-            live[slug] = 0
-    total = sum(live.values())
+            live[slug] = {"solved": 0, "rating": None}
+    total = sum(v["solved"] for v in live.values())
     sub = f"{total} PROBLEMS SOLVED · LIVE" if total else "LIVE COUNTS · REFRESHED DAILY"
     body = card(W, H, "Competitive Programming", sub)
     w = (W - 64 - 3 * 16) / 4
     for k, (slug, name, col) in enumerate(P):
-        solved = live[slug]
+        solved = live[slug]["solved"]
+        rating = live[slug].get("rating")
         num = f"{solved}+" if solved else "0"
-        lab = "problems solved" if solved else "solved · active"
+        lab = ("problems solved" if solved else "solved · active") + (f" · rating {rating}" if rating else "")
         fr = min(.95, max(.06, solved / 400))
         x = 32 + k * (w + 16)
         body += (f'<defs><linearGradient id="cc{k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(col, 1.15)}"/><stop offset="1" stop-color="{col}"/></linearGradient>'
@@ -976,9 +985,7 @@ def connect():
                 f'<text x="54" y="34" class="b" font-weight="700" font-size="16" fill="{TEXT}">{lab}</text>'
                 f'<rect x="14" y="{h - 4}" width="{w - 28}" height="3" rx="1.5" fill="{[TANG, BUTTER, SAGE, BLUSH][i % 4]}" class="glow" style="animation-delay:{i * .3:.1f}s"/>')
         css = ".glow{animation:glow 2.1s ease-in-out infinite}@keyframes glow{0%,100%{opacity:.25}50%{opacity:1}}"
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none"><style>'
-               + face("b7", lab + "in") + BASE_CSS + css + REDUCED + f"</style>{body}</svg>")
-        (OUT / f"12-link-{i + 1}-{lab.lower()}.svg").write_text(svg, encoding="utf-8")
+        doc(f"12-link-{i + 1}-{lab.lower()}.svg", w, h, body, css, fonts=("b7",))
     W, H = 1280, 110
     msg = "Thanks for stopping by — let’s build something that scales."
     wpx = tw("mo", msg, 18)

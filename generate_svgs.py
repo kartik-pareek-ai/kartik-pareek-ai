@@ -1,4 +1,5 @@
 import random
+from xml.sax.saxutils import escape as _xesc
 
 random.seed(42)
 
@@ -105,10 +106,10 @@ def build_contrib():
             if lvl > 0:
                 lines.append(
                     f'<animate attributeName="fill" '
-                    f'values="{color};{color};{glow};{color}" '
-                    f'keyTimes="0;{t0:.4f};{t1:.4f};{t2:.4f}" '
+                    f'values="{color};{color};{glow};{color};{color}" '
+                    f'keyTimes="0;{t0:.4f};{t1:.4f};{t2:.4f};1" '
                     f'dur="{total}s" repeatCount="indefinite" '
-                    f'calcMode="spline" keySplines="0 0 1 1;0.1 0 0.2 1;0.4 0 0.6 1"/>'
+                    f'calcMode="spline" keySplines="0 0 1 1;0.1 0 0.2 1;0.4 0 0.6 1;0 0 1 1"/>'
                 )
 
             lines.append('</rect>')
@@ -125,10 +126,10 @@ def build_contrib():
                 # flash white at peak, gone by t2
                 lines.append(
                     f'<animate attributeName="opacity" '
-                    f'values="0;0;0.55;0" '
-                    f'keyTimes="0;{t0:.4f};{t1:.4f};{t2:.4f}" '
+                    f'values="0;0;0.55;0;0" '
+                    f'keyTimes="0;{t0:.4f};{t1:.4f};{t2:.4f};1" '
                     f'dur="{total}s" repeatCount="indefinite" '
-                    f'calcMode="spline" keySplines="0 0 1 1;0 0 0.3 1;0.5 0 1 1"/>'
+                    f'calcMode="spline" keySplines="0 0 1 1;0 0 0.3 1;0.5 0 1 1;0 0 1 1"/>'
                 )
                 lines.append('</rect>')
 
@@ -307,7 +308,7 @@ def build_terminal():
         lines.append(
             f'<text x="{TX}" y="{y_pos}" font-family="ui-monospace,Menlo,monospace" '
             f'font-size="12.5" fill="{color}" opacity="0">'
-            f'{text}'
+            f'{_xesc(text)}'
             f'<animate attributeName="opacity" values="0;0;1;1" '
             f'keyTimes="0;{at:.3f};{min(at+0.04,0.99):.3f};1" '
             f'dur="{typing_dur}s" repeatCount="indefinite"/>'

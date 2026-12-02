@@ -65,3 +65,20 @@
 </p>
 
 <!-- Every card is an animated SVG drawn by profile/render.py and refreshed daily by .github/workflows/profile-cards.yml -->
+
+<details>
+<summary>Text version of the cards above</summary>
+
+- **Header:** Kartik Pareek — AI/ML Engineer, Full-Stack Developer, Open-Source Builder, Systems & Android Dev. Jaipur, Rajasthan, India. B.Tech CSE (AI & ML) · Poornima University (2025–2029). Learning: Agentic AI Systems · Rust & Native Android · DSA.
+- **About:** a short chat-style intro — builds ML systems and interfaces; shipping Aura-AI, drashyam and friends; React on the surface, Rust & FastAPI underneath; agentic AI and Hinglish LLMs.
+- **Tech Stack:** 36 tools — Languages: Python, C, C++, Rust, Kotlin, JavaScript, TypeScript, SQL, HTML5, CSS3, Bash, Markdown. Frontend & Mobile: React, Vite, Tailwind CSS, Jetpack Compose, Android, Next.js, Three.js, Node.js, Figma, Canva, PWA, Framer. Backend · AI · Tools: FastAPI, Flask, MongoDB, SQLite, PostgreSQL, Git, GitHub, GitHub Actions, Docker, Linux, Render, OpenAI.
+- **Stats:** isometric monthly-contribution bars for the last 12 months plus a computed GitHub rank; most-used languages by bytes in a 3D donut.
+- **Streak:** total contributions, current streak and longest streak with date ranges.
+- **Contributions / Activity:** the real contribution calendar as a Tetris-style grid with a crane, and a 60-day activity ribbon.
+- **Trophies:** auto-ranked gold/silver/bronze trophies for commits, stars, PRs, repos, followers, issues and experience.
+- **Achievements:** live GitHub achievement badges with tier chips.
+- **Competitive Programming:** live solved counts for LeetCode, CodeChef, GeeksforGeeks and HackerRank (refreshed daily; shows "0 solved · active" until counts grow).
+- **Projects:** Aura-AI, Hinglish-LLM-Bench, drashyam and bhagola — linked above.
+- **Links:** email, LinkedIn, GitHub, LeetCode, CodeChef, GeeksforGeeks and HackerRank — linked above.
+
+</details>
