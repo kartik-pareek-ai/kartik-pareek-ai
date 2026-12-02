@@ -1969,8 +1969,6 @@ def build_readme():
 
 def main():
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
-    for old in CARDS_DIR.glob("*.svg"):
-        old.unlink()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     gh = None
@@ -2008,6 +2006,8 @@ def main():
     for i, b in enumerate(LINK_BUTTONS):
         cards[f"12-link-{i + 1}.svg"] = card_link_button(b, i)
 
+    for old in CARDS_DIR.glob("*.svg"):
+        old.unlink()
     for name, svg in cards.items():
         (CARDS_DIR / name).write_text(svg, encoding="utf-8")
         print(f"wrote profile/cards/{name} ({len(svg) / 1024:.0f} KB)")
