@@ -43,12 +43,16 @@
   <img src="./profile/cards/10-coding.svg" width="100%" alt="Competitive programming" />
 </p>
 
+<!-- PROJECTS:START -->
 <p align="center">
-  <a href="https://github.com/kartik-pareek-ai/Aura-AI"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="Aura-AI" /></a>
-  <a href="https://github.com/kartik-pareek-ai/Hinglish-LLM-Bench"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="Hinglish-LLM-Bench" /></a>
+  <a href="https://github.com/kartik-pareek-ai/FragileRefusal"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="FragileRefusal" /></a>
+  <a href="https://github.com/kartik-pareek-ai/freefall-portfolio"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="freefall-portfolio" /></a>
   <a href="https://github.com/kartik-pareek-ai/drashyam"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="drashyam" /></a>
-  <a href="https://github.com/kartik-pareek-ai/bhagola"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="bhagola" /></a>
+  <a href="https://github.com/kartik-pareek-ai/Aura-AI"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="Aura-AI" /></a>
+  <a href="https://github.com/kartik-pareek-ai/gsap-portfolio-template"><img src="./profile/cards/11-repo-5.svg" width="49%" alt="gsap-portfolio-template" /></a>
+  <a href="https://github.com/kartik-pareek-ai/bhagola"><img src="./profile/cards/11-repo-6.svg" width="49%" alt="bhagola" /></a>
 </p>
+<!-- PROJECTS:END -->
 
 <p align="center">
   <a href="mailto:kartikpare0@gmail.com"><img src="./profile/cards/12-link-1-email.svg" width="13.4%" alt="Email" /></a>
@@ -78,7 +82,7 @@
 - **Trophies:** auto-ranked gold/silver/bronze trophies for commits, stars, PRs, repos, followers, issues and experience.
 - **Achievements:** live GitHub achievement badges with tier chips.
 - **Competitive Programming:** live solved counts for LeetCode, CodeChef, GeeksforGeeks and HackerRank (refreshed daily; shows "0 solved · active" until counts grow).
-- **Projects:** Aura-AI, Hinglish-LLM-Bench, drashyam and bhagola — linked above.
+- **Projects:** every public repository — cards above show live names, descriptions and language chips, linked to each repo.
 - **Links:** email, LinkedIn, GitHub, LeetCode, CodeChef, GeeksforGeeks and HackerRank — linked above.
 
 </details>
