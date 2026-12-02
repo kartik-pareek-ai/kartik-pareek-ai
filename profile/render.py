@@ -249,8 +249,11 @@ def svg_close():
 
 
 BASE_CSS = (
-    "text{font-family:bric,bricb,briceb,fmono,sans-serif;}"
     ".tb{transform-box:fill-box;transform-origin:center;}"
+    # final-frame defaults for animated-only states (overridden by keyframes)
+    ".twr{opacity:0}.twr.tw0{opacity:1}"
+    ".msgt{opacity:0}.sweep{opacity:0}.scanOp{opacity:0}"
+    ".item{offset-rotate:0deg;offset-anchor:center;transform-box:fill-box;transform-origin:center}"
 )
 
 
@@ -320,11 +323,11 @@ def gql(query, variables=None, token=None):
 
 def github_data(token):
     today = date.today()
-    frm = (today - timedelta(days=370)).isoformat() + "T00:00:00Z"
+    frm = (today - timedelta(days=364)).isoformat() + "T00:00:00Z"
     to = (today + timedelta(days=1)).isoformat() + "T00:00:00Z"
     q = """
-    query($from:DateTime!,$to:DateTime!){
-      viewer{
+    query($login:String!,$from:DateTime!,$to:DateTime!){
+      user(login:$login){
         login name avatarUrl databaseId
         followers{totalCount}
         repositories(first:100,orderBy:{field:STARGAZERS,direction:DESC}){
@@ -342,7 +345,7 @@ def github_data(token):
         }
       }
     }"""
-    v = gql(q, {"from": frm, "to": to}, token)["viewer"]
+    v = gql(q, {"login": USER, "from": frm, "to": to}, token)["user"]
 
     # PR count via search (separate, tolerant)
     prs = 0
@@ -465,10 +468,11 @@ def _lc_query(query):
 
 def fetch_leetcode():
     q = ('query{matchedUser(username:"kartikkparik"){'
-         "submitStatsGlobal{acSubmitCount}}}")
+         "submitStatsGlobal{acSubmissionNum{difficulty count}}}}")
     d = _lc_query(q)
-    mu = d.get("data", {}).get("matchedUser") or {}
-    solved = (mu.get("submitStatsGlobal") or {}).get("acSubmitCount")
+    mu = (d.get("data") or {}).get("matchedUser") or {}
+    rows = (mu.get("submitStatsGlobal") or {}).get("acSubmissionNum") or []
+    solved = next((r["count"] for r in rows if r.get("difficulty") == "All"), 0)
     rating = None
     try:
         d2 = _lc_query('query{matchedUser(username:"kartikkparik"){userContestRanking{rating}}}')
@@ -1016,7 +1020,7 @@ def card_tech():
         "62%{opacity:1;transform:scale(1.12) brightness(1.08)}"
         "87%{opacity:.32;transform:scale(.74) brightness(.75)}"
         "100%{opacity:.32;transform:scale(.74) brightness(.75)}}\n"
-        ".item{offset-rotate:0deg;offset-anchor:center;animation:orb var(--dur) linear infinite,dep var(--dur) linear infinite;animation-delay:var(--del),var(--del);transform-box:fill-box;transform-origin:center}\n"
+        ".item{animation:orb var(--dur) linear infinite,dep var(--dur) linear infinite;animation-delay:var(--del),var(--del)}\n"
     )
     for title, color, rx, ry, dur, direction in RINGS:
         path = ring_path(CX, CY, rx, ry)
@@ -1032,7 +1036,8 @@ def card_tech():
         for k, name in enumerate(tools[title]):
             del_s = -(k * dur / 12)
             direction_css = "reverse" if direction < 0 else "normal"
-            path_style = (f'offset-path:path(\'{path}\');animation-direction:{direction_css},{direction_css}')
+            path_style = (f'offset-path:path(\'{path}\');offset-distance:{k * 100 / 12:.1f}%;'
+                          f'animation-direction:{direction_css},{direction_css}')
             body.append(
                 f'<g class="item" style="--dur:{dur}s;--del:{del_s:.2f}s;{path_style}">'
                 f'<ellipse cx="0" cy="24" rx="17" ry="6" fill="url(#shadowG)"/>'
@@ -1089,8 +1094,10 @@ def card_stats_half(d):
     mx = max(monthly) or 1
     FY = 350
     bx0, step = 62, 31
-    names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    _m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    cur_m = date.today().month - 1
+    names = [_m[(cur_m - (11 - i)) % 12] for i in range(12)]
     # floor
     body.append(f'<rect x="30" y="{FY}" width="440" height="10" rx="3" fill="url(#floorG)"/>')
     anim = "@keyframes grow{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}\n"
@@ -1494,15 +1501,18 @@ def card_ribbon(d):
     body.append("".join(ribbon))
 
     # dot riding the ridge
+    ridge_css = ridge.replace("'", "")
     body.append(
-        f'<circle r="13" fill="url(#dotG)" opacity=".25" class="dotGlow"/>'
-        f'<circle r="6" fill="{BUTTER}" stroke="#191410" stroke-width="1.5" class="dotRide"/>'
+        f'<circle r="13" fill="url(#dotG)" opacity=".25" class="dotGlow" '
+        f'style="offset-path:path(\'{ridge_css}\');offset-distance:55%;offset-rotate:0deg;offset-anchor:center;transform-box:fill-box"/>'
+        f'<circle r="6" fill="{BUTTER}" stroke="#191410" stroke-width="1.5" class="dotRide" '
+        f'style="offset-path:path(\'{ridge_css}\');offset-distance:55%;offset-rotate:0deg;offset-anchor:center;transform-box:fill-box"/>'
     )
     anim += (
         "@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}\n"
-        ".dotRide{offset-path:path('" + ridge + "');offset-rotate:0deg;animation:ride 9s linear infinite;offset-anchor:center;transform-box:fill-box}\n"
+        ".dotRide,.dotGlow{animation:ride 9s linear infinite}\n"
         "@keyframes glowP{0%,100%{opacity:.15}50%{opacity:.4}}\n"
-        ".dotGlow{offset-path:path('" + ridge + "');offset-rotate:0deg;animation:ride 9s linear infinite,glowP 2s ease-in-out infinite;offset-anchor:center;transform-box:fill-box}\n"
+        ".dotGlow{animation:ride 9s linear infinite,glowP 2s ease-in-out infinite}\n"
     )
     # peak tag
     pk = max(pts, key=lambda p: p[1])
@@ -1938,6 +1948,22 @@ def build_readme():
     A("")
     A("</div>")
     A("")
+    A("<details>")
+    A("<summary>Text version of the cards above</summary>")
+    A("")
+    A("- **Header:** Kartik Pareek — AI/ML Engineer, Full-Stack Developer, Open-Source Builder, Systems & Android Dev. Jaipur, Rajasthan, India. B.Tech CSE (AI & ML), Poornima University (2025–2029). Learning: Agentic AI Systems, Rust & Native Android, DSA.")
+    A("- **About:** short Q&A — builds ML systems and interfaces; shipping Aura-AI, drashyam and friends; React + Rust/FastAPI; agentic AI and Hinglish LLMs.")
+    A("- **Tech Stack:** 36 tools across Languages, Frontend & Mobile, and Backend · AI · Tools rings.")
+    A("- **Stats:** monthly contributions (last 12 months) and computed rank; most-used languages by bytes.")
+    A("- **Streak:** total contributions, current and longest streaks with date ranges.")
+    A("- **Tetris / Ribbon:** the real contribution calendar as an animated grid and a 60-day activity ribbon.")
+    A("- **Trophies:** auto-ranked gold/silver/bronze trophies for commits, stars, PRs, repos, followers, issues and years.")
+    A("- **Achievements:** GitHub achievement badges with tier chips.")
+    A("- **Competitive Programming:** LeetCode, CodeChef, GeeksforGeeks and HackerRank solved counts (live, refreshed daily).")
+    A("- **Projects:** Aura-AI, Hinglish-LLM-Bench, drashyam, bhagola — linked above.")
+    A("- **Links:** email, LinkedIn, LeetCode, CodeChef, GeeksforGeeks, HackerRank, X — linked above.")
+    A("")
+    A("</details>")
     return "\n".join(L)
 
 
@@ -1953,7 +1979,8 @@ def main():
             gh = github_data(token)
             print("github data: live")
         except Exception as e:
-            print("github data failed, using sample:", e)
+            print("github data failed:", e, file=sys.stderr)
+            sys.exit(1)
     if gh is None:
         gh = dict(SAMPLE_GH)
         print("github data: SAMPLE fallback")

@@ -48,3 +48,20 @@
 <a href="profile/cards/13-footer.svg"><img src="profile/cards/13-footer.svg" width="100%" alt="footer"></a>
 
 </div>
+
+<details>
+<summary>Text version of the cards above</summary>
+
+- **Header:** Kartik Pareek — AI/ML Engineer, Full-Stack Developer, Open-Source Builder, Systems & Android Dev. Jaipur, Rajasthan, India. B.Tech CSE (AI & ML), Poornima University (2025–2029). Learning: Agentic AI Systems, Rust & Native Android, DSA.
+- **About:** short Q&A — builds ML systems and interfaces; shipping Aura-AI, drashyam and friends; React + Rust/FastAPI; agentic AI and Hinglish LLMs.
+- **Tech Stack:** 36 tools across Languages, Frontend & Mobile, and Backend · AI · Tools rings.
+- **Stats:** monthly contributions (last 12 months) and computed rank; most-used languages by bytes.
+- **Streak:** total contributions, current and longest streaks with date ranges.
+- **Tetris / Ribbon:** the real contribution calendar as an animated grid and a 60-day activity ribbon.
+- **Trophies:** auto-ranked gold/silver/bronze trophies for commits, stars, PRs, repos, followers, issues and years.
+- **Achievements:** GitHub achievement badges with tier chips.
+- **Competitive Programming:** LeetCode, CodeChef, GeeksforGeeks and HackerRank solved counts (live, refreshed daily).
+- **Projects:** Aura-AI, Hinglish-LLM-Bench, drashyam, bhagola — linked above.
+- **Links:** email, LinkedIn, LeetCode, CodeChef, GeeksforGeeks, HackerRank, X — linked above.
+
+</details>

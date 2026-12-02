@@ -83,6 +83,13 @@ def fetch(slug):
     return m.group(1)
 
 
+# hand-drawn glyphs for entries with no matching brand logo
+CUSTOM = {
+    "Email": ("M3 4.5h18a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5H3A1.5 1.5 0 011.5 18V6A1.5 1.5 0 013 4.5zm1.2 2.2L12 12.4l7.8-5.7H4.2z", "#FF8A3D", "custom-envelope"),
+    "PWA": ("M5 4h6.5v6.5H5zM12.5 4H19v6.5h-6.5zM5 11.5H11.5V18H5zM12.5 11.5H19V18h-6.5z", "#4285F4", "custom-appgrid"),
+}
+
+
 def main():
     icons = {}
     missing = []
@@ -98,6 +105,9 @@ def main():
                 continue
         if d:
             icons[name] = {"d": d, "color": COLOURS.get(name, "#FFFFFF"), "slug": used}
+        elif name in CUSTOM:
+            d, c, s = CUSTOM[name]
+            icons[name] = {"d": d, "color": c, "slug": s}
         else:
             missing.append(name)
             icons[name] = {"d": "", "color": COLOURS.get(name, "#FFFFFF"), "slug": None}
