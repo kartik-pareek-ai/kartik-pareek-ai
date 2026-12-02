@@ -1558,7 +1558,7 @@ def medal_for(value, tiers):
     lo = tiers[idx][0] if idx >= 0 else 0
     hi = tiers[idx + 1][0]
     pct = clamp((value - lo) / max(hi - lo, 1)) * 100
-    return idx + 1 if idx >= 0 else 0, pct, f"{value:,}"
+    return max(idx, 0), pct, f"{value:,}"
 
 
 def card_trophies(d):

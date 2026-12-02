@@ -60,7 +60,7 @@
 - **Stats:** monthly contributions (last 12 months, oldest to newest): Jan 0, Feb 0, Mar 0, Apr 0, May 0, Jun 0, Jul 0, Aug 7, Sep 0, Oct 0, Nov 155, Dec 126. Computed rank: B. Most-used languages by bytes: JavaScript 62%, Rust 22%, Python 8%, HTML 3%, TypeScript 3%, CSS 1%.
 - **Streak:** Total contributions in the last year: 291. Current streak: 6 days (since Nov 27, 2026). Longest streak: 6 days (Nov 27, 2026 – Dec 02, 2026).
 - **Tetris / Ribbon:** the real 366-day contribution calendar as an animated grid (12 active days) and a 60-day activity ribbon.
-- **Trophies:** Commits 250 → Gold; Stars 1 → Bronze; PRs 38 → Gold; Repos 11 → Gold; Followers 4 → Bronze; Issues 0 → Bronze; Years 1 → Silver.
+- **Trophies:** Commits 250 → Gold; Stars 1 → Bronze; PRs 38 → Silver; Repos 11 → Silver; Followers 4 → Bronze; Issues 0 → Bronze; Years 1 → Bronze.
 - **Achievements:** 7 unlocked — Pull Shark (bronze); Quickdraw (bronze); YOLO (bronze); Pair Extraordinaire (silver); Starstruck (silver); Galaxy Brain (gold); Arctic Code Vault Contributor (silver).
 - _Achievements card currently shows sample data (profile scrape unavailable)._
 - **Competitive Programming:** LeetCode: 0 solved; CodeChef: 0 solved; GeeksforGeeks: 0 solved; HackerRank: 0 solved, rating 22 (live, refreshed daily; '0 Solved · Active' until counts grow).
