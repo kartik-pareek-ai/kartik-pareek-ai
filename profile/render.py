@@ -11,7 +11,7 @@ as subset WOFF data URIs) so it plays inside GitHub's <img> sandbox.
 With GITHUB_TOKEN set (the Action does this) it pulls the real avatar,
 contribution calendar, stats, languages and GitHub achievements.
 """
-import base64, io, json, math, os, random, re, urllib.request, datetime as dt
+import base64, io, json, math, os, random, re, urllib.parse, urllib.request, datetime as dt
 from pathlib import Path
 
 from fontTools import subset as ftsubset
@@ -85,13 +85,17 @@ BASE_CSS = """
 REDUCED = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 
 
-def doc(name, w, h, body, css="", fonts=("b7", "mo")):
+def svg_doc(w, h, body, css="", fonts=("b7", "mo")):
     text = "".join(re.findall(r">([^<>]+)<", body)).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
     style = "".join(face(k, text) for k in fonts) + BASE_CSS + css + REDUCED + ("*{animation:none!important}" if STATIC else "")
     if STATIC:
         body = re.sub(r"<(animate|animateTransform|animateMotion|set)\b[^>]*/>", "", body)
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" '
-           f'viewBox="0 0 {w} {h}" fill="none"><style>{style}</style>{body}</svg>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}" fill="none"><style>{style}</style>{body}</svg>')
+
+
+def doc(name, w, h, body, css="", fonts=("b7", "mo")):
+    svg = svg_doc(w, h, body, css, fonts)
     (OUT / name).write_text(svg, encoding="utf-8")
     print(f"  {name:<28} {len(svg) / 1024:7.1f} KB")
 
@@ -928,47 +932,153 @@ def coding():
     doc("10-coding.svg", W, H, body, css, fonts=("b7", "b8", "mo"))
 
 
-# ─────────── 11 · PINNED-STYLE REPO CARDS (coloured) ───────────
-REPOS = [
-    ("Aura-AI", "Open-source AI career mentorship workspace — resume parsing, SQLite progress tracking, Groq LLM streaming.", "Python", "#3572A5", ["python", "flask", "react", "sqlite"], TANG),
-    ("Hinglish-LLM-Bench", "Benchmark testing LLM reasoning, instruction-following and code-mixed Hindi-English understanding.", "Python", "#3572A5", ["python", "json", "git", "github"], BUTTER),
-    ("drashyam", "Native Android media interface — headless Rust core with a Kotlin & Jetpack Compose UI.", "Rust", "#dea584", ["rust", "kotlin", "jetpackcompose", "android"], SAGE),
-    ("bhagola", "Fast, lightweight open-source developer utility for CLI workflows and local automation.", "Python", "#3572A5", ["python", "javascript", "gnubash", "git"], BLUSH),
-]
+# ─────────── 11 · REPO CARDS (live names + descriptions) ───────────
+ACCENTS = [TANG, BUTTER, SAGE, BLUSH]
+
+# GitHub linguist language name -> simple-icons slug (icons.json)
+LANG_ICON = {
+    "python": "python", "javascript": "javascript", "typescript": "typescript",
+    "html": "html5", "css": "css", "scss": "sass", "sass": "sass", "less": "less",
+    "rust": "rust", "kotlin": "kotlin", "c": "c", "c++": "cplusplus", "c#": "csharp",
+    "java": "openjdk", "shell": "gnubash", "powershell": "gnubash", "batchfile": "gnubash",
+    "jupyter notebook": "jupyter", "dockerfile": "docker", "json": "json", "jsonc": "json",
+    "json5": "json", "markdown": "markdown", "sqlite": "sqlite", "plpgsql": "postgresql",
+    "go": "go", "dart": "dart", "swift": "swift", "vue": "vuejs", "svelte": "svelte",
+    "astro": "astro", "ruby": "ruby", "php": "php", "scala": "scala", "haskell": "haskell",
+    "lua": "lua", "r": "r", "matlab": "matlab", "makefile": "make", "cmake": "cmake",
+    "groovy": "gradle", "perl": "perl", "zig": "zig", "nix": "nixos", "cuda": "cuda",
+    "glsl": "glsl", "hlsl": "hlsl", "solidity": "solidity", "webassembly": "webassembly",
+    "objective-c": "objectivec", "vim script": "vim", "tex": "latex", "julia": "julia",
+    "f#": "fsharp", "ocaml": "ocaml", "elixir": "elixir", "erlang": "erlang",
+    "clojure": "clojure", "crystal": "crystal", "nim": "nim", "fortran": "fortran",
+    "assembly": "assembly", "postcss": "postcss", "pug": "pug", "stylus": "stylus",
+}
 
 
-def repos():
-    for i, (name, desc, lang, lc, ics, col) in enumerate(REPOS):
-        W, H = 630, 230
-        lines, cur = [], ""
-        for wd in desc.split():
-            if tw("b5", (cur + " " + wd).strip(), 16) > W - 80:
-                lines.append(cur.strip())
-                cur = wd
-            else:
-                cur += " " + wd
-        lines.append(cur.strip())
-        body = (f'<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(col, 1.18)}"/><stop offset="1" stop-color="{col}"/></linearGradient>'
-                f'<clipPath id="rc"><rect width="{W}" height="{H}" rx="20"/></clipPath>'
-                f'<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
-                f'<rect width="{W}" height="{H}" rx="20" fill="url(#rg)"/>'
-                f'<g clip-path="url(#rc)"><circle cx="{W - 40}" cy="-10" r="120" fill="#fff" opacity=".12"/><circle cx="{W - 120}" cy="{H + 40}" r="90" fill="{INK}" opacity=".06"/>'
-                f'<rect width="{W * .4:.0f}" height="{H}" fill="url(#sh)" class="shine" style="animation-delay:{i * .9:.1f}s"/></g>'
-                f'<path d="M34 34h14a3 3 0 0 1 3 3v19h-15a2 2 0 0 0 0 4h15M36 34v22" stroke="{INK}" stroke-width="2"/>'
-                f'<text x="64" y="53" class="b" font-weight="800" font-size="22" fill="{INK}">{esc(name)}</text>'
-                f'<rect x="{76 + tw("b8", name, 22):.0f}" y="35" width="58" height="24" rx="12" stroke="{INK}" stroke-opacity=".4"/>'
-                f'<text x="{105 + tw("b8", name, 22):.0f}" y="52" text-anchor="middle" class="m" font-size="11" fill="{INK}">Public</text>'
-                f'<circle cx="{W - 46}" cy="46" r="18" fill="{INK}"/><path d="M{W - 52} {52}l12 -12M{W - 49} 40h9v9" stroke="{col}" stroke-width="2.2" class="nudge"/>')
-        for k, ln in enumerate(lines[:2]):
+def fetch_repos():
+    q = """query($u:String!){user(login:$u){repositories(ownerAffiliations:OWNER,first:60,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name description languages(first:6,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}"""
+    nodes = gql(q, {"u": USER})["user"]["repositories"]["nodes"]
+    out = []
+    for n in nodes:
+        if n["name"] == USER:
+            continue
+        edges = [e for e in ((n.get("languages") or {}).get("edges") or []) if e and e.get("node")]
+        edges.sort(key=lambda e: -(e.get("size") or 0))
+        langs = [(e["node"]["name"], e["node"].get("color") or "#A29C94") for e in edges]
+        out.append(dict(name=n["name"], desc=re.sub(r"\s+", " ", n.get("description") or "").strip(),
+                        langs=langs))
+    return out
+
+
+def repo_card(r, i):
+    W, H = 630, 230
+    name, desc = r["name"], r["desc"]
+    langs = r["langs"]
+    col = ACCENTS[i % len(ACCENTS)]
+    fs = 22
+    while fs > 15 and tw("b8", name, fs) > W - 230:
+        fs -= 1
+    disp = name
+    while tw("b8", disp, fs) > W - 230:
+        disp = disp[:-1]
+    if disp != name:
+        while disp and tw("b8", disp + "…", fs) > W - 230:
+            disp = disp[:-1]
+        disp += "…"
+    nw = tw("b8", disp, fs)
+    maxw = W - 80
+    pieces = []
+    for wd in desc.split():
+        glue = False
+        while len(wd) > 1 and tw("b5", wd, 16) > maxw:
+            cut = 1
+            while cut < len(wd) and tw("b5", wd[:cut + 1], 16) <= maxw:
+                cut += 1
+            pieces.append((wd[:cut], glue))
+            wd, glue = wd[cut:], True
+        if wd:
+            pieces.append((wd, glue))
+    lines, cur = [], ""
+    for txt, glue in pieces:
+        if not cur:
+            cur = txt
+        elif tw("b5", cur + ("" if glue else " ") + txt, 16) > maxw:
+            lines.append(cur)
+            cur = txt
+        else:
+            cur += ("" if glue else " ") + txt
+    lines.append(cur)
+    if len(lines) > 2:
+        l2 = lines[1]
+        while l2 and tw("b5", l2 + "…", 16) > maxw:
+            l2 = l2.rsplit(" ", 1)[0] if " " in l2 else l2[:-1]
+        lines = [lines[0], l2 + "…"]
+    body = (f'<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(col, 1.18)}"/><stop offset="1" stop-color="{col}"/></linearGradient>'
+            f'<clipPath id="rc"><rect width="{W}" height="{H}" rx="20"/></clipPath>'
+            f'<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+            f'<rect width="{W}" height="{H}" rx="20" fill="url(#rg)"/>'
+            f'<g clip-path="url(#rc)"><circle cx="{W - 40}" cy="-10" r="120" fill="#fff" opacity=".12"/><circle cx="{W - 120}" cy="{H + 40}" r="90" fill="{INK}" opacity=".06"/>'
+            f'<rect width="{W * .4:.0f}" height="{H}" fill="url(#sh)" class="shine" style="animation-delay:{i * .9:.1f}s"/></g>'
+            f'<path d="M34 34h14a3 3 0 0 1 3 3v19h-15a2 2 0 0 0 0 4h15M36 34v22" stroke="{INK}" stroke-width="2"/>'
+            f'<text x="64" y="53" class="b" font-weight="800" font-size="{fs}" fill="{INK}">{esc(disp)}</text>'
+            f'<rect x="{76 + nw:.0f}" y="35" width="58" height="24" rx="12" stroke="{INK}" stroke-opacity=".4"/>'
+            f'<text x="{105 + nw:.0f}" y="52" text-anchor="middle" class="m" font-size="11" fill="{INK}">Public</text>'
+            f'<circle cx="{W - 46}" cy="46" r="18" fill="{INK}"/><path d="M{W - 52} {52}l12 -12M{W - 49} 40h9v9" stroke="{col}" stroke-width="2.2" class="nudge"/>')
+    for k, ln in enumerate(lines[:2]):
+        if ln:
             body += f'<text x="34" y="{100 + k * 24}" class="b" font-weight="500" font-size="16" fill="{INK}" opacity=".8">{esc(ln)}</text>'
-        body += (f'<rect x="28" y="{H - 58}" width="{tw("mo", lang, 13) + 44:.0f}" height="30" rx="15" fill="{INK}"/>'
-                 f'<circle cx="46" cy="{H - 43}" r="6" fill="{lc}"/><text x="60" y="{H - 38.5}" class="m" font-size="13" fill="{TEXT}">{lang}</text>')
-        x = W - 34 - len(ics) * 38 + 8
-        for k, s in enumerate(ics):
-            body += f'<g class="pop" style="animation-delay:{.3 + k * .08:.2f}s"><rect x="{x}" y="{H - 62}" width="32" height="32" rx="9" fill="{INK}"/>{icon(s, x + 7, H - 55, 18)}</g>'
-            x += 38
-        css = ".nudge{animation:ng 2.4s ease-in-out infinite}@keyframes ng{0%,60%,100%{transform:none}30%{transform:translate(3px,-3px)}}"
-        doc(f"11-repo-{i + 1}.svg", W, H, body, css, fonts=("b5", "b8", "mo"))
+    if langs:
+        lname, lc = langs[0]
+        lpx = tw("mo", lname, 13)
+        while lpx > 180 and " " in lname:
+            lname = lname.rsplit(" ", 1)[0]
+            lpx = tw("mo", lname + "…", 13)
+        lname = lname + ("…" if lpx > 180 else "")
+        pillw = tw("mo", lname, 13) + 44
+        body += (f'<rect x="28" y="{H - 58}" width="{pillw:.0f}" height="30" rx="15" fill="{INK}"/>'
+                 f'<circle cx="46" cy="{H - 43}" r="6" fill="{lc}"/><text x="60" y="{H - 38.5}" class="m" font-size="13" fill="{TEXT}">{esc(lname)}</text>')
+    chips = []
+    for lname, _ in langs:
+        s = LANG_ICON.get(lname.lower(), "git")
+        if s not in ICONS:
+            s = "git"
+        if s not in chips:
+            chips.append(s)
+        if len(chips) == 4:
+            break
+    if not chips:
+        chips = ["git"]
+    x = W - 34 - len(chips) * 38 + 8
+    for k, s in enumerate(chips):
+        body += f'<g class="pop" style="animation-delay:{.3 + k * .08:.2f}s"><rect x="{x}" y="{H - 62}" width="32" height="32" rx="9" fill="{INK}"/>{icon(s, x + 7, H - 55, 18)}</g>'
+        x += 38
+    css = ".nudge{animation:ng 2.4s ease-in-out infinite}@keyframes ng{0%,60%,100%{transform:none}30%{transform:translate(3px,-3px)}}"
+    return svg_doc(W, H, body, css, fonts=("b5", "b8", "mo"))
+
+
+def repos(data):
+    svgs = [(f"11-repo-{i + 1}.svg", repo_card(r, i)) for i, r in enumerate(data)]
+    keep = {n for n, _ in svgs}
+    for p in OUT.glob("11-repo-*.svg"):
+        if p.name not in keep:
+            p.unlink()
+    for name, svg in svgs:
+        (OUT / name).write_text(svg, encoding="utf-8")
+        print(f"  {name:<28} {len(svg) / 1024:7.1f} KB")
+    return data
+
+
+def write_readme(data):
+    p = ROOT.parent / "README.md"
+    md = p.read_text(encoding="utf-8")
+    rows = "\n".join(
+        f'  <a href="https://github.com/{USER}/{urllib.parse.quote(r["name"])}"><img src="./profile/cards/11-repo-{i + 1}.svg" width="49%" alt="{esc(r["name"])}" /></a>'
+        for i, r in enumerate(data))
+    block = f"<!-- PROJECTS:START -->\n<p align=\"center\">\n{rows}\n</p>\n<!-- PROJECTS:END -->"
+    md2 = re.sub(r"<!-- PROJECTS:START -->.*?<!-- PROJECTS:END -->", block, md, flags=re.S)
+    if md2 != md:
+        p.write_text(md2, encoding="utf-8")
+        print("  README.md                  projects block updated")
 
 
 # ─────────── 12 · CONNECT buttons + footer ───────────
@@ -1003,4 +1113,13 @@ if __name__ == "__main__":
     achs, asample = load_achievements()
     av = header(st)
     about(av); stack(); stats_card(st); langs_card(st); streak_card(st); contrib(st)
-    activity(st); trophies(st); achievements(achs, asample); coding(); repos(); connect()
+    activity(st); trophies(st); achievements(achs, asample); coding()
+    try:
+        rdata = fetch_repos()
+        print(f"  repos: live ({len(rdata)})")
+    except Exception as e:
+        print(f"  repos: fetch failed ({type(e).__name__}) — keeping existing cards")
+        rdata = None
+    if rdata is not None:
+        write_readme(repos(rdata))
+    connect()
