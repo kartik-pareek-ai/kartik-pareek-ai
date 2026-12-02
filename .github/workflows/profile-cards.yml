@@ -1,13 +1,14 @@
-name: profile-cards
+name: Render profile cards
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 1 * * *" # daily, 06:47 IST
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - "profile/**"
+      - ".github/workflows/profile-cards.yml"
 
 permissions:
   contents: write
@@ -15,6 +16,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -23,21 +25,17 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install fonttools pillow requests beautifulsoup4
+        run: pip install fonttools pillow
 
-      - name: Render profile cards
+      - name: Render cards (live avatar + contribution data)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python profile/render.py
 
-      - name: Commit cards if changed
+      - name: Commit updated cards
         run: |
           git config user.name "kartikkparik"
           git config user.email "232898475+kartikkparik@users.noreply.github.com"
-          git add profile/cards README.md
-          if git diff --cached --quiet; then
-            echo "No card changes to commit."
-          else
-            git commit -m "chore(profile): refresh generated cards"
-            git push
-          fi
+          git add profile/cards
+          git diff --cached --quiet || git commit -m "chore: refresh profile cards"
+          git push
