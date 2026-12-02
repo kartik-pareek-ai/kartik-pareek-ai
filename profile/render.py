@@ -982,6 +982,18 @@ def ring_path(cx, cy, rx, ry):
             f"a {rx} {ry} 0 1 0 {-2 * rx} 0")
 
 
+TECH_TOOLS = {
+    "Languages": ["Python", "C", "C++", "Rust", "Kotlin", "JavaScript",
+                  "TypeScript", "SQL", "HTML5", "CSS3", "Bash", "Markdown"],
+    "Frontend & Mobile": ["React", "Vite", "Tailwind CSS", "Jetpack Compose",
+                          "Android", "Next.js", "Three.js", "Node.js",
+                          "Figma", "Canva", "PWA", "Framer"],
+    "Backend · AI · Tools": ["FastAPI", "Flask", "MongoDB", "SQLite",
+                             "PostgreSQL", "Git", "GitHub", "GitHub Actions",
+                             "Docker", "Linux", "Render", "OpenAI"],
+}
+
+
 def card_tech():
     W, H = 1280, 640
     CX, CY = 640, 360
@@ -990,16 +1002,7 @@ def card_tech():
         ("Frontend & Mobile", BUTTER, 486, 152, 20, -1),
         ("Backend · AI · Tools", SAGE, 428, 192, 24, 1),
     ]
-    tools = {
-        "Languages": ["Python", "C", "C++", "Rust", "Kotlin", "JavaScript",
-                      "TypeScript", "SQL", "HTML5", "CSS3", "Bash", "Markdown"],
-        "Frontend & Mobile": ["React", "Vite", "Tailwind CSS", "Jetpack Compose",
-                              "Android", "Next.js", "Three.js", "Node.js",
-                              "Figma", "Canva", "PWA", "Framer"],
-        "Backend · AI · Tools": ["FastAPI", "Flask", "MongoDB", "SQLite",
-                                 "PostgreSQL", "Git", "GitHub", "GitHub Actions",
-                                 "Docker", "Linux", "Render", "OpenAI"],
-    }
+    tools = TECH_TOOLS
     defs = [
         '<radialGradient id="ballG" cx=".38" cy=".3" r=".9">'
         '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F3E4D4"/>'
@@ -1899,7 +1902,7 @@ def card_footer():
 
 
 # ------------------------------------------------------------------- main --
-def build_readme():
+def build_readme(gh, coding, ach, ach_sample):
     L = []
     A = L.append
     A('<div align="center">')
@@ -1951,15 +1954,62 @@ def build_readme():
     A("<details>")
     A("<summary>Text version of the cards above</summary>")
     A("")
-    A("- **Header:** Kartik Pareek — AI/ML Engineer, Full-Stack Developer, Open-Source Builder, Systems & Android Dev. Jaipur, Rajasthan, India. B.Tech CSE (AI & ML), Poornima University (2025–2029). Learning: Agentic AI Systems, Rust & Native Android, DSA.")
+    A(f"- **Header:** Kartik Pareek — {', '.join(ROLES)}. "
+      "Jaipur, Rajasthan, India. B.Tech CSE (AI & ML) · Poornima University (2025–2029). "
+      "Learning: Agentic AI Systems · Rust & Native Android · DSA. "
+      f"{gh.get('followers', 0):,} followers · {gh.get('stars', 0):,} stars · "
+      f"{gh.get('repos', 0)} repos · {gh.get('yearContrib', 0):,} contributions in the last year.")
     A("- **About:** short Q&A — builds ML systems and interfaces; shipping Aura-AI, drashyam and friends; React + Rust/FastAPI; agentic AI and Hinglish LLMs.")
-    A("- **Tech Stack:** 36 tools across Languages, Frontend & Mobile, and Backend · AI · Tools rings.")
-    A("- **Stats:** monthly contributions (last 12 months) and computed rank; most-used languages by bytes.")
-    A("- **Streak:** total contributions, current and longest streaks with date ranges.")
-    A("- **Tetris / Ribbon:** the real contribution calendar as an animated grid and a 60-day activity ribbon.")
-    A("- **Trophies:** auto-ranked gold/silver/bronze trophies for commits, stars, PRs, repos, followers, issues and years.")
-    A("- **Achievements:** GitHub achievement badges with tier chips.")
-    A("- **Competitive Programming:** LeetCode, CodeChef, GeeksforGeeks and HackerRank solved counts (live, refreshed daily).")
+    for title, names in TECH_TOOLS.items():
+        A(f"- **Tech Stack · {title}:** {', '.join(names)}.")
+    monthly = gh.get("monthly") or [0] * 12
+    cur_m = date.today().month - 1
+    _mn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    mnames = [_mn[(cur_m - (11 - i)) % 12] for i in range(12)]
+    mvals = ", ".join(f"{n} {v:,}" for n, v in zip(mnames, monthly))
+    langs = gh.get("languages") or []
+    lang_txt = ", ".join(f"{n} {p:.0f}%" for n, p in langs[:6]) or "no data"
+    A(f"- **Stats:** monthly contributions (last 12 months, oldest to newest): {mvals}. "
+      f"Computed rank: {rank_for(gh)}. Most-used languages by bytes: {lang_txt}.")
+    days = gh.get("calendar") or []
+    if days:
+        cur_s, best_s, cur_start, (bs, be) = streak_runs(days)
+        streak_txt = (f"Total contributions in the last year: {gh.get('yearContrib', 0):,}. "
+                      f"Current streak: {cur_s} days (since {cur_start.strftime('%b %d, %Y')}). "
+                      f"Longest streak: {best_s} days"
+                      + (f" ({bs.strftime('%b %d, %Y')} – {be.strftime('%b %d, %Y')})." if bs else "."))
+    else:
+        streak_txt = f"Total contributions in the last year: {gh.get('yearContrib', 0):,}."
+    A(f"- **Streak:** {streak_txt}")
+    cal_days = sum(1 for d in days if d.get("count", 0) > 0)
+    A(f"- **Tetris / Ribbon:** the real {len(days)}-day contribution calendar as an animated grid "
+      f"({cal_days} active days) and a 60-day activity ribbon.")
+    trophy_metrics = [
+        ("Commits", gh.get("commits", 0), [(10, 0), (60, 1), (200, 2)]),
+        ("Stars", gh.get("stars", 0), [(5, 0), (25, 1), (80, 2)]),
+        ("PRs", gh.get("prs", 0), [(5, 0), (25, 1), (80, 2)]),
+        ("Repos", gh.get("repos", 0), [(3, 0), (10, 1), (25, 2)]),
+        ("Followers", gh.get("followers", 0), [(10, 0), (50, 1), (150, 2)]),
+        ("Issues", gh.get("issues", 0), [(5, 0), (25, 1), (80, 2)]),
+        ("Years", int(gh.get("ageYears", 1)), [(1, 0), (2, 1), (4, 2)]),
+    ]
+    trophy_txt = "; ".join(
+        f"{label} {value:,} → {METAL_NAME[medal_for(value, tiers)[0]].title()}"
+        for label, value, tiers in trophy_metrics)
+    A(f"- **Trophies:** {trophy_txt}.")
+    if ach:
+        ach_txt = "; ".join(f"{n} ({t})" for n, t in ach)
+        A(f"- **Achievements:** {len(ach)} unlocked — {ach_txt}.")
+    else:
+        A("- **Achievements:** none unlocked yet.")
+    if ach_sample:
+        A("- _Achievements card currently shows sample data (profile scrape unavailable)._")
+    cp_txt = "; ".join(
+        f"{name}: {coding.get(name, {}).get('solved', 0)} solved"
+        + (f", rating {coding[name]['rating']}" if coding.get(name, {}).get("rating") else "")
+        for name, _ in CP_PLATFORMS)
+    A(f"- **Competitive Programming:** {cp_txt} (live, refreshed daily; '0 Solved · Active' until counts grow).")
     A("- **Projects:** Aura-AI, Hinglish-LLM-Bench, drashyam, bhagola — linked above.")
     A("- **Links:** email, LinkedIn, LeetCode, CodeChef, GeeksforGeeks, HackerRank, X — linked above.")
     A("")
@@ -2012,7 +2062,7 @@ def main():
         (CARDS_DIR / name).write_text(svg, encoding="utf-8")
         print(f"wrote profile/cards/{name} ({len(svg) / 1024:.0f} KB)")
 
-    readme = build_readme()
+    readme = build_readme(gh, coding, ach, ach_sample)
     (ROOT / "README.md").write_text(readme, encoding="utf-8")
     print("wrote README.md")
     if STATIC:
