@@ -970,22 +970,6 @@ def fetch_repos():
     return out
 
 
-# used only when GITHUB_TOKEN is unavailable
-SAMPLE_REPOS = [
-    dict(name="Aura-AI", desc="AI-powered career mentorship platform for students — 8 tools, stateless Flask + React SPA, Groq LLM with streaming chat",
-         langs=[("Python", "#3572A5"), ("HTML", "#e34c26"), ("CSS", "#563d7c"), ("JavaScript", "#f1e05a")]),
-    dict(name="FragileRefusal", desc="Causal mechanistic analysis of subword tokenization and refusal circuit collapse in code-mixed Hinglish",
-         langs=[("Python", "#3572A5"), ("Jupyter Notebook", "#DA5B0B"), ("TeX", "#3D6117")]),
-    dict(name="drashyam", desc="Terminal UI to stream movies, TV shows, anime & live TV — local players, downloads, Stremio addons. Zero telemetry.",
-         langs=[("Kotlin", "#A97BFF"), ("Rust", "#dea584"), ("Shell", "#89e051")]),
-    dict(name="bhagola", desc="Interactive 3D Celestial Observatory & Planetary Surface Explorer — React, Three.js, CesiumJS & MediaPipe.",
-         langs=[("JavaScript", "#f1e05a"), ("HTML", "#e34c26"), ("CSS", "#563d7c")]),
-    dict(name="freefall-portfolio", desc="", langs=[("HTML", "#e34c26"), ("CSS", "#563d7c"), ("JavaScript", "#f1e05a")]),
-    dict(name="gsap-portfolio-template", desc="Self-contained GSAP portfolio template — neo-brutalist design, kinetic tech ticker, auto-syncing GitHub projects grid.",
-         langs=[("HTML", "#e34c26"), ("CSS", "#563d7c"), ("JavaScript", "#f1e05a")]),
-]
-
-
 def repo_card(r, i):
     W, H = 630, 230
     name, desc = r["name"], r["desc"]
@@ -994,22 +978,41 @@ def repo_card(r, i):
     fs = 22
     while fs > 15 and tw("b8", name, fs) > W - 230:
         fs -= 1
-    nw = tw("b8", name, fs)
-    lines, cur = [], ""
+    disp = name
+    while tw("b8", disp, fs) > W - 230:
+        disp = disp[:-1]
+    if disp != name:
+        while disp and tw("b8", disp + "…", fs) > W - 230:
+            disp = disp[:-1]
+        disp += "…"
+    nw = tw("b8", disp, fs)
+    maxw = W - 80
+    pieces = []
     for wd in desc.split():
-        if tw("b5", (cur + " " + wd).strip(), 16) > W - 80:
-            lines.append(cur.strip())
-            cur = wd
+        glue = False
+        while len(wd) > 1 and tw("b5", wd, 16) > maxw:
+            cut = 1
+            while cut < len(wd) and tw("b5", wd[:cut + 1], 16) <= maxw:
+                cut += 1
+            pieces.append((wd[:cut], glue))
+            wd, glue = wd[cut:], True
+        if wd:
+            pieces.append((wd, glue))
+    lines, cur = [], ""
+    for txt, glue in pieces:
+        if not cur:
+            cur = txt
+        elif tw("b5", cur + ("" if glue else " ") + txt, 16) > maxw:
+            lines.append(cur)
+            cur = txt
         else:
-            cur += " " + wd
-    lines.append(cur.strip())
+            cur += ("" if glue else " ") + txt
+    lines.append(cur)
     if len(lines) > 2:
-        more = len(lines) > 2
-        lines = lines[:2]
-        last = lines[1]
-        while more and tw("b5", last + "…", 16) > W - 80:
-            last = last.rsplit(" ", 1)[0]
-        lines[1] = last + ("…" if more else "")
+        l2 = lines[1]
+        while l2 and tw("b5", l2 + "…", 16) > maxw:
+            l2 = l2.rsplit(" ", 1)[0] if " " in l2 else l2[:-1]
+        lines = [lines[0], l2 + "…"]
     body = (f'<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(col, 1.18)}"/><stop offset="1" stop-color="{col}"/></linearGradient>'
             f'<clipPath id="rc"><rect width="{W}" height="{H}" rx="20"/></clipPath>'
             f'<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
@@ -1017,7 +1020,7 @@ def repo_card(r, i):
             f'<g clip-path="url(#rc)"><circle cx="{W - 40}" cy="-10" r="120" fill="#fff" opacity=".12"/><circle cx="{W - 120}" cy="{H + 40}" r="90" fill="{INK}" opacity=".06"/>'
             f'<rect width="{W * .4:.0f}" height="{H}" fill="url(#sh)" class="shine" style="animation-delay:{i * .9:.1f}s"/></g>'
             f'<path d="M34 34h14a3 3 0 0 1 3 3v19h-15a2 2 0 0 0 0 4h15M36 34v22" stroke="{INK}" stroke-width="2"/>'
-            f'<text x="64" y="53" class="b" font-weight="800" font-size="{fs}" fill="{INK}">{esc(name)}</text>'
+            f'<text x="64" y="53" class="b" font-weight="800" font-size="{fs}" fill="{INK}">{esc(disp)}</text>'
             f'<rect x="{76 + nw:.0f}" y="35" width="58" height="24" rx="12" stroke="{INK}" stroke-opacity=".4"/>'
             f'<text x="{105 + nw:.0f}" y="52" text-anchor="middle" class="m" font-size="11" fill="{INK}">Public</text>'
             f'<circle cx="{W - 46}" cy="46" r="18" fill="{INK}"/><path d="M{W - 52} {52}l12 -12M{W - 49} 40h9v9" stroke="{col}" stroke-width="2.2" class="nudge"/>')
@@ -1115,6 +1118,8 @@ if __name__ == "__main__":
         rdata = fetch_repos()
         print(f"  repos: live ({len(rdata)})")
     except Exception as e:
-        print(f"  repos: SAMPLE ({type(e).__name__})")
-        rdata = SAMPLE_REPOS
-    write_readme(repos(rdata)); connect()
+        print(f"  repos: fetch failed ({type(e).__name__}) — keeping existing cards")
+        rdata = None
+    if rdata is not None:
+        write_readme(repos(rdata))
+    connect()
