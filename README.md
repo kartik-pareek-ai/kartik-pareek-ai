@@ -45,11 +45,11 @@
 
 <!-- PROJECTS:START -->
 <p align="center">
-  <a href="https://github.com/kartik-pareek-ai/drashyam-web"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="drashyam-web" /></a>
+  <a href="https://github.com/kartik-pareek-ai/freefall-portfolio"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="freefall-portfolio" /></a>
   <a href="https://github.com/kartik-pareek-ai/clinical-risk-platform"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="clinical-risk-platform" /></a>
-  <a href="https://github.com/kartik-pareek-ai/drashyam"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="drashyam" /></a>
-  <a href="https://github.com/kartik-pareek-ai/bhagola"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="bhagola" /></a>
-  <a href="https://github.com/kartik-pareek-ai/freefall-portfolio"><img src="./profile/cards/11-repo-5.svg" width="49%" alt="freefall-portfolio" /></a>
+  <a href="https://github.com/kartik-pareek-ai/drashyam-web"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="drashyam-web" /></a>
+  <a href="https://github.com/kartik-pareek-ai/drashyam"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="drashyam" /></a>
+  <a href="https://github.com/kartik-pareek-ai/bhagola"><img src="./profile/cards/11-repo-5.svg" width="49%" alt="bhagola" /></a>
   <a href="https://github.com/kartik-pareek-ai/FragileRefusal"><img src="./profile/cards/11-repo-6.svg" width="49%" alt="FragileRefusal" /></a>
   <a href="https://github.com/kartik-pareek-ai/Aura-AI"><img src="./profile/cards/11-repo-7.svg" width="49%" alt="Aura-AI" /></a>
   <a href="https://github.com/kartik-pareek-ai/gsap-portfolio-template"><img src="./profile/cards/11-repo-8.svg" width="49%" alt="gsap-portfolio-template" /></a>
