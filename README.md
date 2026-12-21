@@ -45,10 +45,10 @@
 
 <!-- PROJECTS:START -->
 <p align="center">
-  <a href="https://github.com/kartik-pareek-ai/video-to-anime"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="video-to-anime" /></a>
-  <a href="https://github.com/kartik-pareek-ai/webmango"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="webmango" /></a>
-  <a href="https://github.com/kartik-pareek-ai/drashyam"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="drashyam" /></a>
-  <a href="https://github.com/kartik-pareek-ai/faceless-channel"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="faceless-channel" /></a>
+  <a href="https://github.com/kartik-pareek-ai/2d-spirit"><img src="./profile/cards/11-repo-1.svg" width="49%" alt="2d-spirit" /></a>
+  <a href="https://github.com/kartik-pareek-ai/faceless-channel"><img src="./profile/cards/11-repo-2.svg" width="49%" alt="faceless-channel" /></a>
+  <a href="https://github.com/kartik-pareek-ai/webmango"><img src="./profile/cards/11-repo-3.svg" width="49%" alt="webmango" /></a>
+  <a href="https://github.com/kartik-pareek-ai/drashyam"><img src="./profile/cards/11-repo-4.svg" width="49%" alt="drashyam" /></a>
   <a href="https://github.com/kartik-pareek-ai/bhagola"><img src="./profile/cards/11-repo-5.svg" width="49%" alt="bhagola" /></a>
   <a href="https://github.com/kartik-pareek-ai/freefall-portfolio"><img src="./profile/cards/11-repo-6.svg" width="49%" alt="freefall-portfolio" /></a>
   <a href="https://github.com/kartik-pareek-ai/drashyam-web"><img src="./profile/cards/11-repo-7.svg" width="49%" alt="drashyam-web" /></a>
