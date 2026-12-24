@@ -61,7 +61,7 @@
 
 <p align="center">
   <a href="mailto:kartikpare0@gmail.com"><img src="./profile/cards/12-link-1-email.svg" width="13.4%" alt="Email" /></a>
-  <a href="https://www.linkedin.com/in/kartikpareekai"><img src="./profile/cards/12-link-2-linkedin.svg" width="13.4%" alt="LinkedIn" /></a>
+  <a href="https://www.linkedin.com/in/kartikkparik"><img src="./profile/cards/12-link-2-linkedin.svg" width="13.4%" alt="LinkedIn" /></a>
   <a href="https://github.com/kartikkparik"><img src="./profile/cards/12-link-3-github.svg" width="13.4%" alt="GitHub" /></a>
   <a href="https://leetcode.com/u/kartikkparik/"><img src="./profile/cards/12-link-4-leetcode.svg" width="13.4%" alt="LeetCode" /></a>
   <a href="https://www.codechef.com/users/kartikpareekai"><img src="./profile/cards/12-link-5-codechef.svg" width="13.4%" alt="CodeChef" /></a>
